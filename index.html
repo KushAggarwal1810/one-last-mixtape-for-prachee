@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#19161c">
   <meta name="robots" content="noindex,noimageindex">
-  <meta name="description" content="One last mixtape for Prachee. A few songs and a goodbye in the liner notes.">
+  <meta name="description" content="One last mixtape for Prachee. Seven photographs and a letter, made for Prachee.">
   <title>One last mixtape, Prachee</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="player.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="pixel.js?v=3"></script>
+  <script defer src="player.js?v=3"></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -21,7 +22,7 @@
 </svg>
 <header class="mast wrap">
   <a class="brand" href="#tape"><svg aria-hidden="true"><use href="#i-tape"/></svg>Tape Post</a>
-  <nav aria-label="Mixtape"><a href="#tracks">Tracklist</a><a href="#notes">Liner notes</a></nav>
+  <nav aria-label="Mixtape"><a href="#photos">Photos</a><a href="#notes">Letter</a><button type="button" class="sound" id="sound" hidden>Pause music</button></nav>
 </header>
 <main>
   <section class="hero wrap" id="tape" aria-labelledby="headline">
@@ -30,8 +31,8 @@
       <h1 id="headline">One last<br><em>mixtape<span>.</span></em></h1>
       <p class="dek">Prachee, seedha goodbye bolna tha. Phir socha, meri taraf se itna normal goodbye thoda unfair hoga.</p>
       <div class="hero-actions">
-        <button class="primary" id="mainPlay"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play the tape</span></button>
-        <button class="quiet" id="flip"><svg aria-hidden="true"><use href="#i-flip"/></svg>Flip to Side B</button>
+        <a class="primary" href="#photos"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Open your photos</span></a>
+        <a class="quiet" href="#notes"><svg aria-hidden="true"><use href="#i-flip"/></svg>Read my letter</a>
       </div>
     </div>
     <figure class="art" id="art">
@@ -41,57 +42,46 @@
       <figcaption><span class="side" id="sideTag">Side A</span> <span class="hand" id="scribble">thoda sa filmy ♡</span></figcaption>
     </figure>
   </section>
-  <section class="deck wrap" aria-label="Tape player" id="deck">
-    <button class="round" id="deckPlay" aria-label="Play selected track"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-    <div class="track-info"><span class="eyebrow" id="playStatus">On the deck</span><strong id="trackTitle">Koi Itna Khoobsurat</strong></div>
-    <div class="wave" id="wave" aria-hidden="true"></div>
-    <span class="timer" id="time">0:00</span>
-  </section>
-  <div class="wrap content">
-    <section id="tracks" class="tracks" aria-labelledby="trackhead">
-      <h2 id="trackhead">The tracklist<span>.</span></h2>
-      <div class="songs">
-        <button class="song selected" data-track="A1" data-src="koi-itna-khoobsurat.mp3" aria-pressed="true"><span class="code">A1</span><span><b>Koi Itna Khoobsurat</b><small>For that smile</small></span><i aria-hidden="true">▶</i></button>
-        <button class="song" data-track="A2" data-src="jaane-kyun.mp3" aria-pressed="false"><span class="code">A2</span><span><b>Jaane Kyun</b><small>For the photos and the inside jokes</small></span><i aria-hidden="true">▶</i></button>
-        <button class="song" data-track="A3" data-src="uda-de-batiya.mp3" aria-pressed="false"><span class="code">A3</span><span><b>Pawan Uda De Batiyan</b><small>For the words that took a little longer</small></span><i aria-hidden="true">▶</i></button>
-        <button class="song" data-track="B1" data-src="tum-mile.mp3" aria-pressed="false"><span class="code">B1</span><span><b>Tum Mile</b><small>For your letter</small></span><i aria-hidden="true">▶</i></button>
-        <button class="song" data-track="B2" data-src="broken-but-beautiful.mp3?v=2" aria-pressed="false"><span class="code">B2</span><span><b>Broken But Beautiful</b><small>A last wish, hummed just for you</small></span><i aria-hidden="true">▶</i></button>
+  <section class="album wrap" id="photos" hidden aria-labelledby="photosHeading">
+    <div class="album-heading">
+      <p class="eyebrow">Side A / The photographs</p>
+      <h2 tabindex="-1" id="photosHeading">Dekh toh, <em>buddhuu.</em></h2>
+    </div>
+    <div class="print" id="print">
+      <div class="photo-stage">
+        <img id="photo" src="still-1.jpeg?v=3" alt="Close-up of Prachee smiling with her hand tucked in her hair">
+        <canvas id="pixelCanvas" aria-hidden="true"></canvas>
+        <p class="back-note" id="backNote" hidden></p>
       </div>
-      <button id="watchClip" class="clip-link" aria-haspopup="dialog">Watch the humming scene</button>
-    </section>
-    <section class="memories" aria-labelledby="photosHeading">
-      <div class="section-top"><h2 id="photosHeading">Sleeve photos<span>.</span></h2><span class="photo-count" id="count">1 / 3</span></div>
-      <div class="print" id="print"><img id="photo" src="still-1.jpeg" alt="Prachee smiling outdoors in denim overalls and a yellow top"><p class="hand" id="caption">Achha, toh yeh hai woh famous smile.</p></div>
-      <div class="photo-actions"><button id="prev" aria-label="Previous photo">Previous</button><button id="flipPhoto" aria-pressed="false">Read the back</button><button id="next" aria-label="Next photo">Next photo</button></div>
-      <p class="sr" id="photoStatus" aria-live="polite"></p>
-    </section>
-  </div>
-  <section class="notes wrap" id="notes" aria-labelledby="notesHeading">
-    <p class="eyebrow">Side B / Liner notes</p>
-    <h2 id="notesHeading">Jo kehna <em>reh gaya.</em></h2>
-    <details id="letter">
-      <summary><span class="when-closed">Unfold my letter</span><span class="when-open">Fold the letter</span></summary>
-      <article class="letter">
-        <h3>Dear Prachee,</h3>
-        <p>Ek confession hai. Mann toh tha ki pehli line bilkul filmy ho, par tujhe imagine kiya toh khud pe hasi aa gayi. Toh seedhi baat. Tujhse baat karna mujhe bahut achha lagta tha. Teri yaad aayegi.</p>
-        <p>Kal ko koi gaana sununga aur aadhe second ke liye sochunga, “Yeh Prachee ko bhejta hoon.” Shayad wahi aadha second sabse zyada yaad aayega. Kisi ko apne din ki sabse chhoti, sabse bekaar si baat batane ka mann karna bhi kitni pyaari cheez hai.</p>
-        <p>Maine apni taraf se poori koshish ki. Kabhi wishes bana ke, kabhi gaane dhoondh ke, kabhi ek seedhi si baat ko poori website bana ke. Haan, last waala thoda extra tha. Tere liye karte waqt kabhi extra laga hi nahi.</p>
-        <p>Agar kabhi kisi Monday ko yeh tape phir mil jaaye, mujhe achha lagega agar tu bas itna soche, “Pagal tha. Gaane achhe chunta tha.” Aur phir apna favourite gaana thoda aur loud kar lena.</p>
-        <p>Khush reh, Madam Ji. Jahan bhi jaaye, tujhe aise log milein jinke saamne tu bina soche woh khul ke waali hasi has sake. Tere saath meri zindagi ka jo hissa tha, woh mujhe bahut pyaara hai. Thank you uske liye.</p>
-        <p class="signature">Apna khayal rakhna,<br><em>tera best friend applicant ♡</em></p>
-      </article>
-      <div class="letter-actions"><button id="letterSound">Pause song</button><button id="keepLetter">Keep the letter</button><button id="lastWish">One last wish ♡</button></div>
-      <div class="outro" id="outro" hidden><canvas id="ribbon" aria-hidden="true"></canvas><p class="hand" role="status">Khush reh, Prachee. <span>Hamesha.</span></p></div>
-    </details>
+      <p class="hand" id="caption">Achha, toh yeh hai teri “normal” smile?</p>
+    </div>
+    <div class="album-controls">
+      <span class="photo-count" id="count" aria-live="polite">1 / 7</span>
+      <div class="photo-actions"><button type="button" id="prev" aria-label="Previous photo">Previous</button><button type="button" id="next" aria-label="Next photo">Next photo</button></div>
+      <div class="print-options"><button type="button" id="flipPhoto" aria-pressed="false">Read the back</button><button type="button" id="replay">Replay the light</button></div>
+      <a class="next-chapter" href="#notes">Unfold my letter</a>
+    </div>
+  </section>
+  <section class="notes wrap" id="notes" hidden aria-labelledby="notesHeading">
+    <p class="eyebrow">Side B / A letter for Prachee</p>
+    <h2 id="notesHeading" tabindex="-1">Jo kehna <em>reh gaya.</em></h2>
+    <article class="letter">
+      <h3>Oye buddhuu,</h3>
+      <p>Socha tha ekdum mature sa goodbye likhunga. Phir teri photos choose karne baitha aur har doosri photo pe mann kiya ki tujhe hi bhej ke poochhun, “Itna cute lagna zaroori tha? Kaam badha diya mera.” Maturity chhod, woh agle Monday se dekhte hain.</p>
+      <p>Ek baat hai jo shayad main saamne bolta toh mazaak mein uda deta. Mujhe teri yaad un dinon mein bhi aayegi jab sab theek hoga. Koi itna kharaab joke milega ki usse akele padh ke hasne ka matlab hi nahi banega. Mera angutha apne aap share pe chala jaayega. Ek second ke liye tera naam dhoondhunga. Phir yaad aayega.</p>
+      <p>Bas woh ek second, Prachee. Uske liye main abhi bhi taiyaar nahi hoon.</p>
+      <p>Tujhe yaad hai maine khud ko tera “best friend applicant” bola tha? Aaj apna CV dekha. Skills mein gaane dhoondhna, tere liye zaroorat se zyada websites banana, aur ek seedhi si baat ko saat photos aur ek cassette mein lapetna. References mein bhi tera hi naam likha hai. Interview leti toh buri tarah phasta main.</p>
+      <p>Par uss mazaak ke neeche ek chhoti si sachchi baat thi. Mujhe achha lagta tha ki meri zindagi mein tu hai. Apne din ka koi chhota sa tukda tere liye bacha ke rakhna achha lagta tha. Ab thoda waqt lagega yeh aadat chhootne mein. Utna waqt main le lunga.</p>
+      <p>Maine apni taraf se dil se koshish ki, buddhuu. Aur aaj inn tasveeron ko dekh ke lagta hai, achha hua ki ki. Warna tujhe kaise pata chalta ki teri woh tedhi-si smile kisi ke liye poora gaana chunne ki wajah ban sakti hai?</p>
+      <p>Kabhi kisi Monday ko yeh tape galti se khul jaaye aur tu soche, “Pagal tha, par gaana sahi lagaya tha,” toh bas, meri mehnat vasool. Tab tak meri taraf se ek chhoti si dua. Jahan bhi rahe, tere paas koi aisa ho jise tu apne din ki sabse bekaar baat bhi poori suna sake. Beech mein bole toh daant dena. Ending important hoti hai.</p>
+      <p>Ab cassette band karne ka mann nahi ho raha. Ek pal aur teri photo yahin rehne deta hoon.</p>
+      <p class="signature">Apna khayal rakhna, buddhuu.<br><em>Tera best friend applicant ♡</em></p>
+    </article>
+    <div class="letter-actions"><button id="keepLetter">Keep the letter</button><button id="lastWish">One last wish ♡</button><a href="#photos">Back to your photos</a></div>
+    <div class="outro" id="outro" hidden><canvas id="ribbon" aria-hidden="true"></canvas><p class="hand" role="status">Khush reh, buddhuu. <span>Hamesha.</span></p></div>
   </section>
 </main>
 <footer class="wrap"><span>Tape Post</span><a href="#tape">Back to the tape</a></footer>
-<dialog id="stream" aria-labelledby="streamTitle">
-  <div class="dialog-top"><span class="eyebrow">Track B2</span><button id="closeStream" autofocus>Close</button></div>
-  <h2 id="streamTitle">Broken But Beautiful</h2><p id="streamDesc"></p>
-  <div class="versions" aria-label="Choose a recording"><button id="hum" aria-pressed="true">Humming scene</button><button id="fullSong" aria-pressed="false">Title song</button></div>
-  <a id="platform" target="_blank" rel="noopener"></a><div id="frame"></div>
-</dialog>
-<audio id="audio" preload="metadata" src="koi-itna-khoobsurat.mp3"></audio>
+<audio id="audio" preload="metadata" loop src="koi-itna-khoobsurat.mp3"></audio>
 <p class="sr" id="audioMsg" role="status"></p>
 </body></html>

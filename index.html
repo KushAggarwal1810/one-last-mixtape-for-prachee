@@ -9,10 +9,10 @@
   <title>One last mixtape, Prachee</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=8">
-  <link rel="stylesheet" href="lilies.css?v=13">
+  <link rel="stylesheet" href="lilies.css?v=14">
   <script defer src="pixel.js?v=3"></script>
   <script defer src="player.js?v=11"></script>
-  <script defer src="lilies.js?v=12"></script>
+  <script defer src="lilies.js?v=14"></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -86,7 +86,11 @@
         <span class="lily-spray lily-right" aria-hidden="true"><img src="lilies.svg" alt=""></span>
       </div>
     </article>
-    <div class="letter-actions"><button id="keepLetter">Keep the letter</button><button id="lastWish" aria-expanded="false" aria-controls="outro">One last wish ♡</button></div>
+    <div class="letter-actions">
+      <button id="moreFlowers" type="button" hidden>More flowers <span aria-hidden="true">🤍</span></button>
+      <button id="keepLetter">Keep the letter</button><button id="lastWish" aria-expanded="false" aria-controls="outro">One last wish ♡</button>
+    </div>
+    <p id="flowerNote" role="status" aria-atomic="true"></p>
     <div class="outro" id="outro" hidden>
       <div class="receipt-slot" aria-hidden="true"></div>
       <article class="cafe-receipt" id="receipt" tabindex="-1" aria-labelledby="receiptTitle">

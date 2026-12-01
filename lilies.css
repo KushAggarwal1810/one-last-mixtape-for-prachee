@@ -42,6 +42,17 @@
 .lily-left { --mirror: 1; grid-area: left; justify-self: end; transform-origin: 80% 90%; }
 .lily-right { --mirror: -1; grid-area: right; justify-self: start; transform-origin: center; }
 .lily-shower { display: none; }
+.letter-actions #moreFlowers {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 48px; padding: .65rem 1.15rem; border: 1px solid #d5bd98;
+  border-radius: 2rem; background: #f0dfc7; color: #392d36; font-weight: 600;
+}
+.letter-actions #moreFlowers:hover { background: #fff1db; }
+#flowerNote { font: italic 1.05rem/1.45 var(--serif); color: var(--paper); }
+#flowerNote:not(:empty) { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: .6rem; }
+#flowerNote:not(:empty)::before {
+  content: ""; flex: 0 0 2rem; height: 2.45rem; background: url("lilies.svg") center / contain no-repeat;
+}
 @media (max-width: 480px) {
   .lily-ending {
     grid-template-columns: 1fr 1fr;

@@ -9,7 +9,7 @@
   <title>One last mixtape, Prachee</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <script defer src="player.js"></script>
+  <script defer src="player.js?v=2"></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -51,9 +51,11 @@
     <section id="tracks" class="tracks" aria-labelledby="trackhead">
       <h2 id="trackhead">The tracklist<span>.</span></h2>
       <div class="songs">
-        <button class="song selected" data-track="0" aria-pressed="true"><span class="code">A1</span><span><b>Koi Itna Khoobsurat</b><small>For that smile</small></span><i aria-hidden="true">▶</i></button>
-        <button class="song" data-track="1" aria-pressed="false"><span class="code">A2</span><span><b>Broken But Beautiful</b><small>The humming theme</small></span><i aria-hidden="true">▶</i></button>
-        <button class="song" data-track="2" aria-pressed="false"><span class="code">B1</span><span><b>Tum Mile</b><small>For the last page</small></span><i aria-hidden="true">▶</i></button>
+        <button class="song selected" data-track="A1" data-src="koi-itna-khoobsurat.mp3" aria-pressed="true"><span class="code">A1</span><span><b>Koi Itna Khoobsurat</b><small>For that smile</small></span><i aria-hidden="true">▶</i></button>
+        <button class="song" data-track="A2" data-src="jaane-kyun.mp3" aria-pressed="false"><span class="code">A2</span><span><b>Jaane Kyun</b><small>For the photos and the inside jokes</small></span><i aria-hidden="true">▶</i></button>
+        <button class="song" data-track="A3" data-src="uda-de-batiya.mp3" aria-pressed="false"><span class="code">A3</span><span><b>Pawan Uda De Batiyan</b><small>For the words that took a little longer</small></span><i aria-hidden="true">▶</i></button>
+        <button class="song" data-track="B1" data-src="tum-mile.mp3" aria-pressed="false"><span class="code">B1</span><span><b>Tum Mile</b><small>For your letter</small></span><i aria-hidden="true">▶</i></button>
+        <button class="song" data-track="B2" data-src="broken-but-beautiful.mp3?v=2" aria-pressed="false"><span class="code">B2</span><span><b>Broken But Beautiful</b><small>A last wish, hummed just for you</small></span><i aria-hidden="true">▶</i></button>
       </div>
       <button id="watchClip" class="clip-link" aria-haspopup="dialog">Watch the humming scene</button>
     </section>
@@ -85,7 +87,7 @@
 </main>
 <footer class="wrap"><span>Tape Post</span><a href="#tape">Back to the tape</a></footer>
 <dialog id="stream" aria-labelledby="streamTitle">
-  <div class="dialog-top"><span class="eyebrow">Track A2</span><button id="closeStream" autofocus>Close</button></div>
+  <div class="dialog-top"><span class="eyebrow">Track B2</span><button id="closeStream" autofocus>Close</button></div>
   <h2 id="streamTitle">Broken But Beautiful</h2><p id="streamDesc"></p>
   <div class="versions" aria-label="Choose a recording"><button id="hum" aria-pressed="true">Humming scene</button><button id="fullSong" aria-pressed="false">Title song</button></div>
   <a id="platform" target="_blank" rel="noopener"></a><div id="frame"></div>

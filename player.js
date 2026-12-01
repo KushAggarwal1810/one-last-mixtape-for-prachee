@@ -2,13 +2,11 @@
 const byId = id => document.getElementById(id);
 const audio = byId('audio');
 const stream = byId('stream');
-const tracks = [
-  { title: 'Koi Itna Khoobsurat', src: 'koi-itna-khoobsurat.mp3' },
-  { title: 'Broken But Beautiful', src: 'broken-but-beautiful.mp3' },
-  { title: 'Tum Mile', src: 'tum-mile.mp3' }
-];
-let trackIndex = 0;
 const songButtons = Array.from(document.querySelectorAll('.song'));
+const trackButtons = new Map(songButtons.map(button => [button.dataset.track, button]));
+let activeTrack = 'A1';
+let pausedByListener = false;
+let choseTrack = false;
 const art = byId('art');
 const cassette = byId('cassetteArt');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,10 +22,10 @@ function setPlayerState() {
   document.body.classList.toggle('playing', playing);
   for (const id of ['mainPlay', 'deckPlay']) {
     byId(id).querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
-    byId(id).setAttribute('aria-label', action + ' ' + tracks[trackIndex].title);
+    byId(id).setAttribute('aria-label', action + ' ' + byId('trackTitle').textContent);
   }
   byId('mainPlay').querySelector('span').textContent = playing ? 'Pause the tape' : 'Play the tape';
-  byId('letterSound').textContent = playing ? 'Pause song' : 'Play Tum Mile';
+  byId('letterSound').textContent = playing ? 'Pause song' : 'Play ' + byId('trackTitle').textContent;
   byId('playStatus').textContent = playing ? 'Now playing' : audio.ended ? 'End of track' : listenerStarted ? 'On pause' : 'On the deck';
   syncReels();
 }
@@ -35,17 +33,17 @@ function updateTime() {
   const seconds = Math.floor(audio.currentTime);
   byId('time').textContent = Math.floor(seconds/60) + ':' + String(seconds % 60).padStart(2,'0');
 }
-function selectTrack(index) {
-  if (index !== trackIndex) audio.pause();
-  trackIndex = index;
-  const track = tracks[index];
-  if (audio.getAttribute('src') !== track.src) audio.src = track.src;
-  byId('trackTitle').textContent = track.title;
-  byId('sideTag').textContent = index === 2 ? 'Side B' : 'Side A';
-  byId('scribble').textContent = index === 2 ? 'khush reh, madam ji ♡' : 'thoda sa filmy ♡';
-  songButtons.forEach((button, i) => {
-    button.classList.toggle('selected', i === index);
-    button.setAttribute('aria-pressed', String(i === index));
+function selectTrack(code) {
+  const selected = trackButtons.get(code);
+  if (activeTrack !== code) audio.pause();
+  activeTrack = code;
+  if (audio.getAttribute('src') !== selected.dataset.src) audio.src = selected.dataset.src;
+  byId('trackTitle').textContent = selected.querySelector('b').textContent;
+  byId('sideTag').textContent = 'Side ' + code[0];
+  byId('scribble').textContent = code.startsWith('B') ? 'khush reh, madam ji ♡' : 'thoda sa filmy ♡';
+  songButtons.forEach(button => {
+    button.classList.toggle('selected', button === selected);
+    button.setAttribute('aria-pressed', String(button === selected));
   });
   updateTime();
   setPlayerState();
@@ -76,13 +74,31 @@ function playSelected() {
     byId('audioMsg').textContent = 'Playback paused. Press Play to retry.';
   });
 }
-function togglePlay() { if (audio.paused) playSelected(); else audio.pause(); }
+function togglePlay() {
+  pausedByListener = !audio.paused;
+  if (pausedByListener) audio.pause();
+  else playSelected();
+}
+function cueTrack(code) {
+  selectTrack(code);
+  if (!pausedByListener && audio.paused) playSelected();
+}
 byId('mainPlay').onclick = togglePlay;
 byId('deckPlay').onclick = togglePlay;
-songButtons.forEach((button,index) => { button.onclick = () => { selectTrack(index); togglePlay(); }; });
+songButtons.forEach(button => {
+  button.onclick = () => {
+    choseTrack = true;
+    selectTrack(button.dataset.track);
+    togglePlay();
+  };
+});
 audio.addEventListener('play', () => { listenerStarted = true; setPlayerState(); });
 audio.addEventListener('pause', setPlayerState);
-audio.addEventListener('ended', setPlayerState);
+audio.addEventListener('ended', () => {
+  const next = trackButtons.get(activeTrack).nextElementSibling;
+  if (activeTrack.startsWith('A') && next?.dataset.track?.startsWith('A')) cueTrack(next.dataset.track);
+  else setPlayerState();
+});
 audio.addEventListener('timeupdate', updateTime);
 byId('hum').onclick = () => showClip('hum');
 byId('fullSong').onclick = () => showClip('song');
@@ -109,6 +125,9 @@ const note = document.createElement('div');
 note.className = 'back-note';
 note.hidden = true;
 byId('print').append(note);
+function cuePhotos() {
+  if (!choseTrack && activeTrack === 'A1' && !audio.paused) cueTrack('A2');
+}
 function flipPhoto(back) {
   note.hidden = !back;
   note.textContent = photos[photoIndex][2];
@@ -125,24 +144,19 @@ function changePhoto(delta) {
   flipPhoto(false);
   if (!reduceMotion.matches) byId('print').animate([{opacity:.55,transform:'rotate(-1deg)'},{opacity:1,transform:'rotate(1deg)'}],{duration:380});
 }
-byId('prev').onclick = () => changePhoto(-1);
-byId('next').onclick = () => changePhoto(1);
-byId('flipPhoto').onclick = () => flipPhoto(note.hidden);
-
-function startSideB() {
-  selectTrack(2);
-  if (audio.paused) playSelected();
-}
+byId('prev').onclick = () => { cuePhotos(); changePhoto(-1); };
+byId('next').onclick = () => { cuePhotos(); changePhoto(1); };
+byId('flipPhoto').onclick = () => { cuePhotos(); flipPhoto(note.hidden); };
 byId('flip').onclick = () => {
-  startSideB();
+  cueTrack('B1');
   byId('letter').open = true;
   if (!reduceMotion.matches) art.querySelector('.art-inner').classList.add('cassette-flip');
   byId('letter').querySelector('summary').focus({preventScroll:true});
   byId('notes').scrollIntoView({block:'start'});
 };
 art.querySelector('.art-inner').addEventListener('animationend', event => event.currentTarget.classList.remove('cassette-flip'));
-byId('letter').querySelector('summary').addEventListener('click', () => { if (!byId('letter').open) startSideB(); });
-byId('letterSound').onclick = () => { if (audio.paused) startSideB(); else audio.pause(); };
+byId('letter').querySelector('summary').addEventListener('click', () => { if (!byId('letter').open) cueTrack('B1'); });
+byId('letterSound').onclick = togglePlay;
 byId('keepLetter').onclick = () => {
   const paragraphs = [...document.querySelector('.letter').children].map(el => el.innerText);
   const url = URL.createObjectURL(new Blob([paragraphs.join('\r\n\r\n')], {type:'text/plain;charset=utf-8'}));
@@ -154,6 +168,7 @@ byId('keepLetter').onclick = () => {
 };
 let wishFrame;
 byId('lastWish').onclick = () => {
+  cueTrack('B2');
   const outro = byId('outro');
   const canvas = byId('ribbon');
   outro.hidden = false;

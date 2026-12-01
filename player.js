@@ -126,39 +126,27 @@ byId('keepLetter').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
-let wishFrame;
-byId('lastWish').onclick = () => {
+// Offline browsers can treat separate file URLs as different origins.
+// In the portable copy, open the PNG so it can be saved using the image menu.
+if (location.protocol === 'file:') {
+  const receiptLink = document.querySelector('.save-receipt');
+  receiptLink.removeAttribute('download');
+  receiptLink.target = '_blank';
+  receiptLink.rel = 'noopener';
+  receiptLink.textContent = 'Open receipt image to save';
+}
+byId('lastWish').addEventListener('click', event => {
+  const button = event.currentTarget;
   const outro = byId('outro');
-  const canvas = byId('ribbon');
-  outro.hidden = false;
-  outro.scrollIntoView({block:'nearest'});
-  cancelAnimationFrame(wishFrame);
-  if (reduceMotion.matches) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  const scale = Math.min(devicePixelRatio,2);
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  ctx.scale(scale,scale);
-  const start = performance.now();
-  function draw(now) {
-    const phase = Math.min((now-start)/4200,1);
-    ctx.clearRect(0,0,width,height);
-    for (let i=0; i<96; i++) {
-      const progress = Math.max(0, Math.min(1,phase*1.6-i%14*.021));
-      const angle = i*2.39996 + (1-progress)*2.5;
-      const spread = 1-Math.pow(1-progress,3);
-      const x = width*(.5+Math.cos(angle)*(.15+i%7*.055)*spread);
-      const y = height*(.54+Math.sin(angle)*(.12+i%9*.06)*spread);
-      ctx.globalAlpha = Math.sin(progress*Math.PI)*.8;
-      ctx.fillStyle = i%3 ? '#d9bcef' : '#ff8b67';
-      ctx.fillRect(x,y,2+i%3,1+i%3);
-    }
-    if (phase<1 && !outro.hidden && chapter === 'notes') wishFrame = requestAnimationFrame(draw);
+  const opening = outro.hidden;
+  outro.hidden = !opening;
+  button.setAttribute('aria-expanded', String(opening));
+  button.textContent = opening ? 'Fold the receipt' : 'One last wish ♡';
+  if (opening) {
+    byId('receipt').focus({preventScroll:true});
+    outro.scrollIntoView({block:'nearest', behavior:reduceMotion.matches ? 'instant' : 'smooth'});
   }
-  wishFrame = requestAnimationFrame(draw);
-};
+});
 art.addEventListener('pointermove', event => {
   if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
   const bounds = art.getBoundingClientRect();

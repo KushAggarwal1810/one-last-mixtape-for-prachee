@@ -33,6 +33,7 @@
 }
 .lily-left { --mirror: 1; grid-area: left; justify-self: end; transform-origin: 80% 90%; }
 .lily-right { --mirror: -1; grid-area: right; justify-self: start; transform-origin: center; }
+.lily-shower { display: none; }
 @media (max-width: 480px) {
   .lily-ending {
     grid-template-columns: 1fr 1fr;
@@ -46,6 +47,40 @@
   .lily-spray { width: clamp(3.8rem, 18vw, 5rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .lily-shower {
+    position: fixed; inset: 0; z-index: 3; display: flex; justify-content: space-between;
+    overflow: hidden; pointer-events: none; user-select: none;
+  }
+  /* Clip each shower to its own margin, including when the phone is held upright. */
+  .lily-rail { position: relative; overflow: hidden; width: max(1.7rem, calc((100% - 39rem) / 2)); }
+  .lily-rail i {
+    position: absolute; top: -3rem; left: var(--lane);
+    width: calc(clamp(1.25rem, 3.5vw, 2.8rem) * var(--size)); aspect-ratio: 1;
+    animation: lily-fall var(--fall) var(--delay) linear both;
+  }
+  .lily-rail.right i { left: calc(100% - var(--lane)); }
+  .lily-rail i::before {
+    content: ""; display: block; width: 100%; height: 100%;
+    animation: lily-turn var(--fall) var(--delay) ease-in-out both;
+  }
+  .falling-bloom::before { background: url("lily-bloom.svg") center / contain no-repeat; }
+  .falling-petal::before {
+    border-radius: 95% 7% 90% 12%;
+    background: linear-gradient(138deg, #fffdf6 23%, #edead8 48%, #c8caba 54%, #f5f2e7 70%);
+  }
+  .lily-rail .falling-petal { width: calc(clamp(.55rem, 1.4vw, 1.1rem) * var(--size)); aspect-ratio: .59; }
+  @keyframes lily-fall {
+    0% { opacity: 0; transform: translate(-50%, 0); }
+    14%, 80% { opacity: .94; }
+    32% { transform: translate(-80%, 33vh); }
+    68% { transform: translate(-18%, 72vh); }
+    100% { opacity: 0; transform: translate(-60%, calc(100vh + 4rem)); }
+  }
+  @keyframes lily-turn {
+    from { transform: rotate(var(--angle)); }
+    50% { transform: rotate(calc(var(--angle) + 60deg)) scaleX(.68); }
+    to { transform: rotate(calc(var(--angle) + 120deg)); }
+  }
   .lily-ending.awaiting-bloom .lily-spray,
   .lily-ending.awaiting-bloom::before, .lily-ending.awaiting-bloom::after { opacity: 0; }
   .lily-ending.in-bloom::before, .lily-ending.in-bloom::after { animation: lily-buds 1.35s ease-out both; }

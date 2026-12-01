@@ -17,30 +17,34 @@ const photos = [
 let chapter = 'photos';
 let index = 0;
 let manuallyPaused = false;
-let musicEnabled = false;
+let needsTap = false;
 let playbackAttempt = 0;
 let showingBack = false;
 
 function syncSound() {
-  sound.textContent = audio.paused ? 'Play music' : 'Pause music';
-  byId('cassetteArt').src = audio.paused ? 'tape.svg' : 'tape.svg#playing';
+  sound.textContent = audio.paused ? (needsTap ? 'Tap for sound' : 'Play music') : 'Pause music';
+  const image = audio.paused ? 'tape.svg' : 'tape.svg#playing';
+  if (byId('cassetteArt').getAttribute('src') !== image) byId('cassetteArt').src = image;
 }
 function playChapter() {
-  if (!musicEnabled || manuallyPaused) return;
+  if (manuallyPaused || document.hidden || !audio.paused) return;
   const attempt = ++playbackAttempt;
+  if (audio.error) audio.load();
   audio.play().catch(error => {
     if (attempt !== playbackAttempt || error.name === 'AbortError') return;
-    byId('audioMsg').textContent = 'Tap Play music to hear this side.';
+    needsTap = error.name === 'NotAllowedError';
+    byId('audioMsg').textContent = needsTap ? 'Tap anywhere on the page to start the music.' : 'Tap Play music to retry.';
     syncSound();
   });
 }
-audio.addEventListener('play', () => { byId('audioMsg').textContent = ''; syncSound(); });
+audio.addEventListener('play', () => { needsTap = false; byId('audioMsg').textContent = ''; syncSound(); });
 audio.addEventListener('pause', syncSound);
 sound.addEventListener('click', () => {
-  musicEnabled = true;
   manuallyPaused = !audio.paused;
-  if (manuallyPaused) audio.pause();
-  else playChapter();
+  if (manuallyPaused) {
+    ++playbackAttempt;
+    audio.pause();
+  } else resumeReadingMusic();
 });
 
 function displayPhoto() {
@@ -78,43 +82,54 @@ document.addEventListener('keydown', event => {
   }
 });
 
-function followReadingPosition() {
+function selectReadingTrack() {
   // Keep the current side through small touch-scroll movements at the seam.
   const boundary = innerHeight * (chapter === 'notes' ? 0.58 : 0.42);
   const next = byId('notes').getBoundingClientRect().top <= boundary ? 'notes' : 'photos';
-  if (next === chapter) return;
+  if (next === chapter) return false;
   chapter = next;
   ++playbackAttempt;
+  audio.pause();
   audio.src = music[chapter];
-  playChapter();
   syncSound();
+  return true;
+}
+function resumeReadingMusic() {
+  selectReadingTrack();
+  playChapter();
 }
 let scrollFrame = 0;
 function queueReadingPosition() {
   if (scrollFrame) return;
-  scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; followReadingPosition(); });
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0;
+    if (selectReadingTrack()) playChapter();
+  });
 }
 window.addEventListener('scroll', queueReadingPosition, {passive:true});
 window.addEventListener('resize', queueReadingPosition);
-window.addEventListener('pageshow', queueReadingPosition);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) resumeReadingMusic();
+  else queueReadingPosition();
+});
 window.addEventListener('load', queueReadingPosition);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) resumeReadingMusic();
+});
 
 function enableOnGesture(event) {
   if (!event.isTrusted || event.target.closest?.('#sound, #startTape') || manuallyPaused) return;
   if (event.type === 'keydown' && (event.repeat || event.ctrlKey || event.altKey || event.metaKey || ['Shift','Tab','Escape'].includes(event.key))) return;
-  followReadingPosition();
-  musicEnabled = true;
-  if (audio.paused) playChapter();
+  resumeReadingMusic();
 }
-document.addEventListener('click', enableOnGesture);
-document.addEventListener('keydown', enableOnGesture);
-document.addEventListener('touchend', enableOnGesture, {passive:true});
-document.addEventListener('wheel', enableOnGesture, {passive:true, once:true});
+// Retry inside the actual input handler so browsers that require activation can start audio.
+document.addEventListener('pointerup', enableOnGesture, {capture:true, passive:true});
+document.addEventListener('touchend', enableOnGesture, {capture:true, passive:true});
+document.addEventListener('click', enableOnGesture, true);
+document.addEventListener('keydown', enableOnGesture, true);
 byId('startTape').addEventListener('click', () => {
   manuallyPaused = false;
-  musicEnabled = true;
-  followReadingPosition();
-  if (audio.paused) playChapter();
+  resumeReadingMusic();
   byId('photos').scrollIntoView({block:'start'});
 });
 byId('keepLetter').onclick = () => {
@@ -155,4 +170,4 @@ art.addEventListener('pointermove', event => {
 });
 art.addEventListener('pointerleave', () => { art.style.removeProperty('--tilt-x');art.style.removeProperty('--tilt-y'); });
 displayPhoto();
-followReadingPosition();
+resumeReadingMusic();

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 220">
+  <defs>
+    <linearGradient id="leaf" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#37574c"/><stop offset=".48" stop-color="#7b9370"/><stop offset="1" stop-color="#486958"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" x2=".8" y1=".9" y2=".08" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b3bf94"/><stop offset=".29" stop-color="#e6e9d3"/><stop offset=".62" stop-color="#fffdf3"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M0 2C-6-4-15-16-13-29c2-10 10-17 16-21 1 7 11 11 11 21C14-18 7-5 0 2Z" fill="url(#silk)" stroke="#a8ac94" stroke-width=".95"/>
+      <path d="M0 0C0-16-2-29 3-44M-2-4c-4-9-6-17-7-25M2-4c5-8 8-16 9-25" fill="none" stroke="#c1c6a9" stroke-width=".8" stroke-linecap="round"/>
+    </g>
+    <g id="flower">
+      <use href="#petal" transform="rotate(-31) scale(.8 1.05)"/>
+      <use href="#petal" transform="rotate(86) scale(.85 .98)"/>
+      <use href="#petal" transform="rotate(208) scale(.9 1.04)"/>
+      <use href="#petal" transform="rotate(28) scale(.95 1.03)"/>
+      <use href="#petal" transform="rotate(148) scale(1.02 .95)"/>
+      <use href="#petal" transform="rotate(268) scale(1.06 .98)"/>
+      <g fill="none" stroke="#adb173" stroke-width="1.5" stroke-linecap="round">
+        <path d="M0 0Q-7-8-15-12M0 0Q-3-12-7-21M0 0Q3-8 4-23M0 0Q9-6 15-15M0 0Q7 0 17-5M0 0Q-8-1-16-3"/>
+      </g>
+      <g fill="#a95c32">
+        <ellipse cx="-15" cy="-12" rx="3.7" ry="1.65" transform="rotate(23 -15 -12)"/>
+        <ellipse cx="-7" cy="-21" rx="3.6" ry="1.6" transform="rotate(-16 -7 -21)"/>
+        <ellipse cx="4" cy="-23" rx="3.5" ry="1.55" transform="rotate(18 4 -23)"/>
+        <ellipse cx="15" cy="-15" rx="3.8" ry="1.6" transform="rotate(-35 15 -15)"/>
+        <ellipse cx="17" cy="-5" rx="3.3" ry="1.5" transform="rotate(-39 17 -5)"/>
+        <ellipse cx="-16" cy="-3" rx="3.4" ry="1.55" transform="rotate(38 -16 -3)"/>
+      </g>
+      <path d="M0 0Q-3-12-1-26" fill="none" stroke="#92a17d" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="-1" cy="-26" r="2.1" fill="#86946e"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M151 209C102 192 67 154 58 89M107 183C90 147 91 97 111 60M91 166C57 153 38 134 31 119" stroke="#536f59" stroke-width="3.2"/>
+    <path d="M114 190C78 186 52 166 45 148c27 11 48 22 69 42Zm-22-35c-2-37 6-61 17-71 2 27-4 49-17 71Zm38 45c-8-34-4-56 4-73 6 24 6 53-4 73ZM69 134C46 120 31 97 29 82c21 18 31 33 40 52Z" fill="url(#leaf)" stroke="#647b60" stroke-width="1"/>
+    <path d="M49 151q22 23 62 37m-17-39q8-30 14-58m21 104q4-30 5-57" stroke="#b3bc99" stroke-width=".8"/>
+    <path d="M97 118c14-19 25-32 31-48" stroke="#6b856b" stroke-width="2.2"/>
+    <path d="M126 76c-8-15 2-29 11-35 3 12 4 25-11 35Z" fill="url(#silk)" stroke="#9ca88a" stroke-width="1.3"/>
+    <path d="M126 74q8-17 10-27" stroke="#bfcaab" stroke-width="1"/>
+  </g>
+  <use href="#flower" transform="translate(107 53) rotate(21) scale(.63 .72)"/>
+  <use href="#flower" transform="translate(35 118) rotate(-23) scale(.51 .57)"/>
+  <use href="#flower" transform="translate(58 87) rotate(-15) scale(.96 .88)"/>
+</svg>

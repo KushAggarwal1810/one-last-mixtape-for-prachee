@@ -1,0 +1,62 @@
+.lily-ending {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 2.4fr) minmax(0, 1fr);
+  grid-template-areas: "bud-left signature bud-right" "left signature right";
+  align-items: center;
+  margin: 2rem -.8rem 0;
+  gap: .3rem;
+}
+.lily-ending::before, .lily-ending::after {
+  content: "";
+  width: 52%;
+  max-width: 3.8rem;
+  aspect-ratio: 170 / 220;
+  background: url("lilies.svg") center / contain no-repeat;
+  opacity: .76;
+  pointer-events: none;
+  transform: scaleX(var(--mirror)) rotate(155deg);
+}
+.lily-ending::before { grid-area: bud-left; --mirror: 1; justify-self: start; }
+.lily-ending::after { grid-area: bud-right; --mirror: -1; justify-self: end; }
+.lily-ending .signature {
+  grid-area: signature;
+  margin: 0;
+  text-align: center;
+}
+.lily-spray {
+  display: block;
+  width: 100%;
+  max-width: 9.5rem;
+  height: auto;
+  pointer-events: none;
+  transform: scaleX(var(--mirror));
+}
+.lily-left { --mirror: 1; grid-area: left; justify-self: end; transform-origin: 80% 90%; }
+.lily-right { --mirror: -1; grid-area: right; justify-self: start; transform-origin: center; }
+@media (max-width: 480px) {
+  .lily-ending {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "bud-left bud-right" "signature signature" "left right";
+    gap: .1rem .8rem;
+    margin-inline: 0;
+  }
+  .lily-ending::before, .lily-ending::after { width: 2rem; }
+  .lily-left { justify-self: start; }
+  .lily-right { justify-self: end; }
+  .lily-spray { width: clamp(3.8rem, 18vw, 5rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lily-ending.awaiting-bloom .lily-spray,
+  .lily-ending.awaiting-bloom::before, .lily-ending.awaiting-bloom::after { opacity: 0; }
+  .lily-ending.in-bloom::before, .lily-ending.in-bloom::after { animation: lily-buds 1.35s ease-out both; }
+  .lily-ending.in-bloom .lily-spray { animation: lily-unfurl 1.65s cubic-bezier(.16,.76,.22,1) both; }
+  .lily-ending.in-bloom .lily-right { animation-delay: .18s; }
+  @keyframes lily-buds {
+    from { opacity: 0; transform: scaleX(var(--mirror)) rotate(144deg) scale(.8); }
+    to { opacity: .76; transform: scaleX(var(--mirror)) rotate(155deg); }
+  }
+  @keyframes lily-unfurl {
+    from { opacity: 0; transform: translateY(12px) scaleX(var(--mirror)) rotate(8deg) scale(.8); }
+    to { opacity: 1; transform: scaleX(var(--mirror)); }
+  }
+}

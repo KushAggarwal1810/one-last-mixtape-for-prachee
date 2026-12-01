@@ -24,6 +24,7 @@
   text-align: center;
 }
 .lily-spray {
+  position: relative;
   display: block;
   width: 100%;
   max-width: 9.5rem;
@@ -31,6 +32,13 @@
   pointer-events: none;
   transform: scaleX(var(--mirror));
 }
+.lily-spray img { display: block; width: 100%; height: auto; }
+.lily-spray::before, .lily-spray::after, .falling-bloom::after, .falling-petal:nth-child(even)::after {
+  content: ""; position: absolute; pointer-events: none; aspect-ratio: 1;
+  background: url("lily-glint.svg") center / contain no-repeat;
+}
+.lily-spray::before { left: 18%; top: 26%; width: 34%; opacity: .8; }
+.lily-spray::after { left: 52%; top: 13%; width: 24%; opacity: .65; }
 .lily-left { --mirror: 1; grid-area: left; justify-self: end; transform-origin: 80% 90%; }
 .lily-right { --mirror: -1; grid-area: right; justify-self: start; transform-origin: center; }
 .lily-shower { display: none; }
@@ -64,6 +72,24 @@
     animation: lily-turn var(--fall) var(--delay) ease-in-out both;
   }
   .falling-bloom::before { background: url("lily-bloom.svg") center / contain no-repeat; }
+  .falling-bloom::after, .falling-petal:nth-child(even)::after {
+    top: -12%; right: -9%; width: max(.68rem, 76%);
+    animation: lily-twinkle 1.65s ease-in-out 3 both;
+    animation-delay: calc(var(--delay) + var(--glint-beat, .08s));
+  }
+  .lily-rail i:nth-child(3n + 2) { --glint-beat: .36s; }
+  .lily-rail.right { --glint-beat: .52s; }
+  .lily-ending.in-bloom .lily-spray::before,
+  .lily-ending.in-bloom .lily-spray::after {
+    animation: lily-twinkle 1.8s ease-in-out 2 backwards;
+    animation-delay: var(--glint-start, .42s);
+  }
+  .lily-ending .lily-right { --glint-start: .82s; }
+  .lily-ending.in-bloom .lily-spray::after { animation-delay: calc(var(--glint-start, .42s) + .55s); }
+  @keyframes lily-twinkle {
+    0%, 100% { opacity: .28; transform: scale(.64) rotate(-12deg); }
+    48% { opacity: 1; transform: scale(1.13) rotate(6deg); }
+  }
   .falling-petal::before {
     border-radius: 95% 7% 90% 12%;
     background: linear-gradient(138deg, #fffdf6 23%, #edead8 48%, #c8caba 54%, #f5f2e7 70%);

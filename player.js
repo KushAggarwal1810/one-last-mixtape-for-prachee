@@ -14,9 +14,10 @@ const photos = [
   ['Prachee tilting her head for a selfie in a tan jacket', 'Camera tedha hai ya meri nazar? Chhod.', 'Seedha dekhne ke liye maine bhi sar tedha kar liya. Ab hum dono buddhu lag rahe hain.'],
   ['Prachee looking to one side in a yellow kurta and red-orange dupatta', 'Aakhri photo hai, buddhuu. Thoda aur rukte hain.', 'Camera ki taraf dekha bhi nahi tune. Aur mujhe isse aage badhne ka mann hi nahi kar raha.']
 ];
-let chapter = '';
+let chapter = 'photos';
 let index = 0;
 let manuallyPaused = false;
+let musicEnabled = false;
 let playbackAttempt = 0;
 let showingBack = false;
 
@@ -25,7 +26,7 @@ function syncSound() {
   byId('cassetteArt').src = audio.paused ? 'tape.svg' : 'tape.svg#playing';
 }
 function playChapter() {
-  if (manuallyPaused || !music[chapter]) return;
+  if (!musicEnabled || manuallyPaused) return;
   const attempt = ++playbackAttempt;
   audio.play().catch(error => {
     if (attempt !== playbackAttempt || error.name === 'AbortError') return;
@@ -36,6 +37,7 @@ function playChapter() {
 audio.addEventListener('play', () => { byId('audioMsg').textContent = ''; syncSound(); });
 audio.addEventListener('pause', syncSound);
 sound.addEventListener('click', () => {
+  musicEnabled = true;
   manuallyPaused = !audio.paused;
   if (manuallyPaused) audio.pause();
   else playChapter();
@@ -57,7 +59,7 @@ function setPhotoBack(back) {
   byId('photo').setAttribute('aria-hidden', String(back));
   byId('flipPhoto').setAttribute('aria-pressed',String(back));
   byId('flipPhoto').textContent = back ? 'See the photo' : 'Read the back';
-  window.photoReveal.setSuspended(back || chapter !== 'photos');
+  window.photoReveal.setSuspended(back);
 }
 function navigatePhoto(step) {
   index = (index + step + photos.length) % photos.length;
@@ -68,54 +70,53 @@ byId('next').onclick = () => navigatePhoto(1);
 byId('flipPhoto').onclick = () => setPhotoBack(!showingBack);
 byId('replay').onclick = () => { setPhotoBack(false); window.photoReveal.replay(); };
 document.addEventListener('keydown', event => {
-  if (chapter !== 'photos' || event.altKey || event.metaKey || event.ctrlKey) return;
+  const album = byId('photos').getBoundingClientRect();
+  if (album.top > innerHeight / 2 || album.bottom < innerHeight / 2 || event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     navigatePhoto(event.key === 'ArrowLeft' ? -1 : 1);
-    if (audio.paused) playChapter();
   }
 });
 
-function showChapter(focusHeading) {
-  const hash = location.hash.slice(1);
-  const target = hash === 'tracks' ? 'photos' : hash === 'photos' || hash === 'notes' ? hash : 'tape';
-  if (target === chapter) return;
-  chapter = target;
-  for (const id of ['tape','photos','notes']) byId(id).hidden = id !== chapter;
-  for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === '#' + chapter) link.setAttribute('aria-current','page');
-    else link.removeAttribute('aria-current');
-  }
-  sound.hidden = chapter === 'tape';
-  window.photoReveal.setSuspended(chapter !== 'photos' || showingBack);
-  playbackAttempt++;
-  audio.pause();
-  if (music[chapter]) {
-    if (audio.getAttribute('src') !== music[chapter]) audio.src = music[chapter];
-    playChapter();
-  }
-  if (chapter === 'photos') displayPhoto();
-  if (chapter !== 'notes') { byId('outro').hidden = true; cancelAnimationFrame(wishFrame); }
+function followReadingPosition() {
+  // Keep the current side through small touch-scroll movements at the seam.
+  const boundary = innerHeight * (chapter === 'notes' ? 0.58 : 0.42);
+  const next = byId('notes').getBoundingClientRect().top <= boundary ? 'notes' : 'photos';
+  if (next === chapter) return;
+  chapter = next;
+  ++playbackAttempt;
+  audio.src = music[chapter];
+  playChapter();
   syncSound();
-  if (focusHeading) {
-    const heading = byId(chapter).querySelector('h1,h2');
-    heading.setAttribute('tabindex','-1');
-    heading.focus({preventScroll:true});
-  }
-  window.scrollTo({top:0,behavior:'instant'});
 }
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#"]');
-  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null,'',link.hash);
-    showChapter(true);
-  } else if (event.isTrusted && !event.target.closest('#sound') && audio.paused) {
-    playChapter();
-  }
+let scrollFrame = 0;
+function queueReadingPosition() {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; followReadingPosition(); });
+}
+window.addEventListener('scroll', queueReadingPosition, {passive:true});
+window.addEventListener('resize', queueReadingPosition);
+window.addEventListener('pageshow', queueReadingPosition);
+window.addEventListener('load', queueReadingPosition);
+
+function enableOnGesture(event) {
+  if (!event.isTrusted || event.target.closest?.('#sound, #startTape') || manuallyPaused) return;
+  if (event.type === 'keydown' && (event.repeat || event.ctrlKey || event.altKey || event.metaKey || ['Shift','Tab','Escape'].includes(event.key))) return;
+  followReadingPosition();
+  musicEnabled = true;
+  if (audio.paused) playChapter();
+}
+document.addEventListener('click', enableOnGesture);
+document.addEventListener('keydown', enableOnGesture);
+document.addEventListener('touchend', enableOnGesture, {passive:true});
+document.addEventListener('wheel', enableOnGesture, {passive:true, once:true});
+byId('startTape').addEventListener('click', () => {
+  manuallyPaused = false;
+  musicEnabled = true;
+  followReadingPosition();
+  if (audio.paused) playChapter();
+  byId('photos').scrollIntoView({block:'start'});
 });
-window.addEventListener('hashchange', () => showChapter(true));
-window.addEventListener('popstate', () => showChapter(true));
 byId('keepLetter').onclick = () => {
   const paragraphs = [...document.querySelector('.letter').children].map(el => el.innerText);
   const url = URL.createObjectURL(new Blob([paragraphs.join('\r\n\r\n')], {type:'text/plain;charset=utf-8'}));
@@ -165,4 +166,5 @@ art.addEventListener('pointermove', event => {
   art.style.setProperty('--tilt-y', (.5-(event.clientY-bounds.top)/bounds.height)*10+'deg');
 });
 art.addEventListener('pointerleave', () => { art.style.removeProperty('--tilt-x');art.style.removeProperty('--tilt-y'); });
-showChapter(false);
+displayPhoto();
+followReadingPosition();

@@ -157,18 +157,6 @@ if (location.protocol === 'file:') {
   receiptLink.rel = 'noopener';
   receiptLink.textContent = 'Open receipt image to save';
 }
-byId('lastWish').addEventListener('click', event => {
-  const button = event.currentTarget;
-  const outro = byId('outro');
-  const opening = outro.hidden;
-  outro.hidden = !opening;
-  button.setAttribute('aria-expanded', String(opening));
-  button.textContent = opening ? 'Fold the receipt' : 'One last wish ♡';
-  if (opening) {
-    byId('receipt').focus({preventScroll:true});
-    outro.scrollIntoView({block:'nearest', behavior:reduceMotion.matches ? 'instant' : 'smooth'});
-  }
-});
 art.addEventListener('pointermove', event => {
   if (event.pointerType !== 'mouse' || reduceMotion.matches) return;
   const bounds = art.getBoundingClientRect();

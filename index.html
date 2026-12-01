@@ -8,10 +8,10 @@
   <meta name="description" content="One last mixtape for Prachee. Seven photographs and a letter, made for Prachee.">
   <title>One last mixtape, Prachee</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=15">
   <link rel="stylesheet" href="lilies.css?v=14">
   <script defer src="pixel.js?v=3"></script>
-  <script defer src="player.js?v=11"></script>
+  <script defer src="player.js?v=15"></script>
   <script defer src="lilies.js?v=14"></script>
 </head>
 <body>
@@ -35,6 +35,7 @@
       <div class="hero-actions">
         <button type="button" class="primary" id="startTape"><svg aria-hidden="true"><use href="#i-play"/></svg>Play the tape</button>
       </div>
+      <p class="sound-hint" id="soundHint" hidden>Tap once for sound. The music changes with the letter.</p>
     </div>
     <figure class="art" id="art">
       <div class="grid" aria-hidden="true"></div>
@@ -110,6 +111,6 @@
   </section>
 </main>
 <footer class="wrap"><span>Tape Post</span></footer>
-<audio id="audio" preload="auto" loop src="koi-itna-khoobsurat.mp3"></audio>
+<audio id="audio" preload="auto" autoplay loop></audio>
 <p class="sr" id="audioMsg" role="status"></p>
 </body></html>

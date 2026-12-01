@@ -14,7 +14,7 @@ const photos = [
   ['Prachee tilting her head for a selfie in a tan jacket', 'Camera tedha hai ya meri nazar? Chhod.', 'Seedha dekhne ke liye maine bhi sar tedha kar liya. Ab hum dono buddhu lag rahe hain.'],
   ['Prachee looking to one side in a yellow kurta and red-orange dupatta', 'Aakhri photo hai, buddhuu. Thoda aur rukte hain.', 'Camera ki taraf dekha bhi nahi tune. Aur mujhe isse aage badhne ka mann hi nahi kar raha.']
 ];
-let chapter = 'photos';
+let chapter = null;
 let index = 0;
 let manuallyPaused = false;
 let needsTap = false;
@@ -23,6 +23,9 @@ let showingBack = false;
 
 function syncSound() {
   sound.textContent = audio.paused ? (needsTap ? 'Tap for sound' : 'Play music') : 'Pause music';
+  const prompt = needsTap && audio.paused && !manuallyPaused;
+  sound.classList.toggle('needs-tap', prompt);
+  byId('soundHint').hidden = !prompt;
   const image = audio.paused ? 'tape.svg' : 'tape.svg#playing';
   if (byId('cassetteArt').getAttribute('src') !== image) byId('cassetteArt').src = image;
 }
@@ -41,6 +44,7 @@ audio.addEventListener('play', () => { needsTap = false; byId('audioMsg').textCo
 audio.addEventListener('pause', syncSound);
 sound.addEventListener('click', () => {
   manuallyPaused = !audio.paused;
+  audio.autoplay = !manuallyPaused;
   if (manuallyPaused) {
     ++playbackAttempt;
     audio.pause();
@@ -55,7 +59,7 @@ function displayPhoto() {
   byId('backNote').textContent = message;
   byId('count').textContent = (index + 1) + ' / ' + photos.length;
   setPhotoBack(false);
-  window.photoReveal.replay();
+  window.photoReveal?.replay();
 }
 function setPhotoBack(back) {
   showingBack = back;
@@ -63,7 +67,7 @@ function setPhotoBack(back) {
   byId('photo').setAttribute('aria-hidden', String(back));
   byId('flipPhoto').setAttribute('aria-pressed',String(back));
   byId('flipPhoto').textContent = back ? 'See the photo' : 'Read the back';
-  window.photoReveal.setSuspended(back);
+  window.photoReveal?.setSuspended(back);
 }
 function navigatePhoto(step) {
   index = (index + step + photos.length) % photos.length;
@@ -72,7 +76,7 @@ function navigatePhoto(step) {
 byId('prev').onclick = () => navigatePhoto(-1);
 byId('next').onclick = () => navigatePhoto(1);
 byId('flipPhoto').onclick = () => setPhotoBack(!showingBack);
-byId('replay').onclick = () => { setPhotoBack(false); window.photoReveal.replay(); };
+byId('replay').onclick = () => { setPhotoBack(false); window.photoReveal?.replay(); };
 document.addEventListener('keydown', event => {
   const album = byId('photos').getBoundingClientRect();
   if (album.top > innerHeight / 2 || album.bottom < innerHeight / 2 || event.altKey || event.metaKey || event.ctrlKey) return;
@@ -84,12 +88,14 @@ document.addEventListener('keydown', event => {
 
 function selectReadingTrack() {
   // Keep the current side through small touch-scroll movements at the seam.
-  const boundary = innerHeight * (chapter === 'notes' ? 0.58 : 0.42);
+  const boundary = innerHeight * (chapter === 'notes' ? 0.58 : chapter === 'photos' ? 0.42 : 0.5);
   const next = byId('notes').getBoundingClientRect().top <= boundary ? 'notes' : 'photos';
   if (next === chapter) return false;
   chapter = next;
   ++playbackAttempt;
-  audio.pause();
+  // Keep the same element across both songs so its playback permission carries over.
+  if (!audio.paused) audio.pause();
+  audio.autoplay = !manuallyPaused;
   audio.src = music[chapter];
   syncSound();
   return true;
@@ -129,6 +135,7 @@ document.addEventListener('click', enableOnGesture, true);
 document.addEventListener('keydown', enableOnGesture, true);
 byId('startTape').addEventListener('click', () => {
   manuallyPaused = false;
+  audio.autoplay = true;
   resumeReadingMusic();
   byId('photos').scrollIntoView({block:'start'});
 });
@@ -169,5 +176,5 @@ art.addEventListener('pointermove', event => {
   art.style.setProperty('--tilt-y', (.5-(event.clientY-bounds.top)/bounds.height)*10+'deg');
 });
 art.addEventListener('pointerleave', () => { art.style.removeProperty('--tilt-x');art.style.removeProperty('--tilt-y'); });
-displayPhoto();
 resumeReadingMusic();
+displayPhoto();
